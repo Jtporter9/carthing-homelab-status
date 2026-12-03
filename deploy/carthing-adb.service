@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep adb reverse tcp:8770 on the Car Thing
+After=homelab-status.service
+
+[Service]
+ExecStart=/opt/homelab-status/adb-keeper.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

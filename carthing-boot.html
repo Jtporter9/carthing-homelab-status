@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Homelab</title>
+<style>html,body{margin:0;width:800px;height:480px;background:#0b0d10;color:#9aa0a6;font:24px Arial,sans-serif;cursor:none}
+div{display:flex;height:100%;align-items:center;justify-content:center}</style></head>
+<body><div id="m">Waiting for homelab…</div>
+<script>
+// Boot page installed 2026-12-02. Original DeskThing page: index.html.deskthing-orig
+var URL="http://localhost:8770/";
+function probe(){var x=new XMLHttpRequest();x.open("GET",URL+"api/status?"+Date.now());x.timeout=4000;
+x.onload=function(){if(x.status===200)location.replace(URL);else setTimeout(probe,5000);};
+x.onerror=x.ontimeout=function(){setTimeout(probe,5000);};x.send();}
+probe();
+</script></body></html>

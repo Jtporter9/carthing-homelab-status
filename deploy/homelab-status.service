@@ -1,0 +1,12 @@
+[Unit]
+Description=Homelab status page for the Car Thing (127.0.0.1:8770)
+After=network-online.target pve-guests.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/homelab-status/server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
