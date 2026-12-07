@@ -9,8 +9,11 @@ while true; do
   key="$srv/$tid"
   if [ -n "$tid" ] && [ "$key" != "$last" ]; then
     sleep 3
-    if adb reverse tcp:8770 tcp:8770 >/dev/null 2>&1; then
+    # -t: target the Car Thing only (other adb devices, such as a phone, may be attached too)
+    if out=$(adb -t "${tid#transport_id:}" reverse tcp:8770 tcp:8770 2>&1); then
       last="$key"; logger -t carthing "adb reverse applied ($key)"
+    else
+      logger -t carthing "adb reverse FAILED ($key): $out"
     fi
   elif [ -z "$tid" ]; then
     last=""
