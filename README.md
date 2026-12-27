@@ -77,11 +77,20 @@ carthing-boot.html  ──waits for server──▶  server.py on the Proxmox ho
 
 ## Install (on the Proxmox host)
 
+Needs a Proxmox host, a Car Thing already flashed with [DeskThing](https://deskthing.app) (so `adb` can reach it), and a USB data cable.
+
 ```bash
+git clone https://github.com/Jtporter9/carthing-homelab-status.git && cd carthing-homelab-status
 apt install -y adb dnsutils
 mkdir -p /opt/homelab-status
 cp server.py index.html adb-keeper.sh cdp.py /opt/homelab-status/
 cp deploy/*.service /etc/systemd/system/
+cp .env.example /opt/homelab-status/.env && chmod 600 /opt/homelab-status/.env
+```
+
+Edit `/opt/homelab-status/.env` for your homelab (see [Configuration](#configuration)), then start it:
+
+```bash
 systemctl daemon-reload
 systemctl enable --now homelab-status carthing-adb
 ```
@@ -90,10 +99,7 @@ Then make the Car Thing load `carthing-boot.html` as its start page. This setup 
 
 ## Configuration
 
-Everything specific to one homelab lives in `.env` next to `server.py`. The repo ignores `.env`, so it is never committed. To set it up:
-```bash
-cp .env.example /opt/homelab-status/.env && chmod 600 /opt/homelab-status/.env
-```
+Everything specific to one homelab lives in `.env` next to `server.py`. The repo ignores `.env`, so it is never committed. After changing it, run `systemctl restart homelab-status`.
 
 | Variable | Meaning |
 |---|---|
@@ -105,7 +111,9 @@ cp .env.example /opt/homelab-status/.env && chmod 600 /opt/homelab-status/.env
 | `BACKUP_UNIT` | optional; systemd unit in `SERVICES_CT` whose last runs are shown |
 | `BOXES` | `name=ip,name=ip`: other machines, one tile each |
 | `WX_LAT`, `WX_LON`, `WX_TZ` | weather location and IANA timezone |
-| `PORT` | listen port (default `8770`) |
+| `PORT` | listen port (default `8770`). `adb-keeper.sh` and `carthing-boot.html` have 8770 written in, so change those too |
+
+Temperatures are in Fahrenheit. For Celsius, change `temperature_unit` in `server.py`.
 
 ## Debugging
 
@@ -115,5 +123,7 @@ python3 /opt/homelab-status/cdp.py reload
 python3 /opt/homelab-status/cdp.py eval 'page+","+view+","+sel'
 python3 /opt/homelab-status/cdp.py shot /tmp/screen.png
 ```
+
+**Before you share a screenshot:** the panel shows machine names, Tailscale peers, container names and, on a box's detail page, its LAN IP. The names in the screenshots above are blurred.
 
 **Gotcha:** never run `adb reverse --list` on the Car Thing. It crashes adbd on this firmware.
